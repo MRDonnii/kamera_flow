@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Lint, JSON & Privacy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install ruff
+        run: pip install --no-cache-dir ruff
+
+      - name: Run ruff check
+        run: ruff check .
+
+      - name: Validate JSON files
+        run: |
+          python - <<'EOF'
+          import json
+          import pathlib
+          import sys
+
+          errors = 0
+          for path in sorted(pathlib.Path(".").rglob("*.json")):
+              if any(part.startswith(".") for part in path.parts):
+                  continue
+              try:
+                  with path.open("r", encoding="utf-8") as f:
+                      json.load(f)
+                  print(f"OK: {path}")
+              except Exception as exc:
+                  print(f"INVALID JSON: {path}: {exc}", file=sys.stderr)
+                  errors += 1
+
+          if errors:
+              sys.exit(1)
+          EOF
+
+      - name: Privacy check (no internal 10.0.0.x IPs)
+        run: |
+          if grep -rn --exclude-dir=.git --exclude-dir=.github '10\.0\.0\.' .; then
+            echo "ERROR: Private internal IP (10.0.0.x) found in repository!" >&2
+            exit 1
+          fi
+          echo "OK: No internal 10.0.0.x IPs found."
+
+  hacs:
+    name: HACS Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration

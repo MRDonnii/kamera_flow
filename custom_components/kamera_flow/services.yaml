@@ -1,0 +1,40 @@
+pin_camera:
+  name: Fastlås kamera
+  description: Fastlåser midlertidigt et visningsslot til et bestemt kamera og tilsidesætter automatisk skift.
+  fields:
+    slot:
+      name: Slot
+      description: Slot-ID (fx front) eller navn på slottet.
+      required: true
+      example: front
+      selector:
+        text:
+    camera_key:
+      name: Kamera
+      description: Kamera-nøgle (fx front_door) eller visningsnavn.
+      required: true
+      example: front_door
+      selector:
+        text:
+    duration_seconds:
+      name: Varighed (sekunder)
+      description: Antal sekunder fastlåsningen skal gælde. Brug 0 for ubegrænset indtil reset_slot.
+      required: false
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+
+reset_slot:
+  name: Nulstil slot
+  description: Fjerner aktiv fastlåsning fra et slot og returnerer straks til automatisk kamera-flow.
+  fields:
+    slot:
+      name: Slot
+      description: Slot-ID (fx front) eller navn på slottet.
+      required: true
+      example: front
+      selector:
+        text:

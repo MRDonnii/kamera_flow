@@ -1,0 +1,115 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kamera-Flow",
+        "description": "Configure intelligent camera direction for 1–6 viewing slots with smooth movement flow and anti-ping-pong.",
+        "data": {
+          "name": "Name",
+          "sun_entity": "Sun entity (for daylight motion)",
+          "hold_seconds": "Hold time after smart detection (seconds)",
+          "motion_hold_seconds": "Hold time after raw motion (seconds)",
+          "min_dwell_seconds": "Minimum dwell time per camera (seconds)",
+          "config_json": "Advanced JSON configuration (optional: cameras, slots, neighbors)"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "Invalid JSON syntax.",
+      "invalid_config": "Invalid configuration. Check fields and types.",
+      "unknown_camera": "A slot or neighbor mapping references an unknown camera."
+    },
+    "abort": {
+      "single_instance_allowed": "Kamera-Flow is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kamera-Flow – options",
+        "description": "Choose what you want to configure.",
+        "menu_options": {
+          "general": "Timings and sun entity",
+          "add_camera": "Add or update camera",
+          "add_slot": "Add or update viewing slot",
+          "edit_json": "Edit full JSON (cameras, slots, neighbors)"
+        }
+      },
+      "general": {
+        "title": "Timings and sun entity",
+        "data": {
+          "sun_entity": "Sun entity",
+          "hold_seconds": "Hold time after smart detection (seconds)",
+          "motion_hold_seconds": "Hold time after raw motion (seconds)",
+          "min_dwell_seconds": "Minimum dwell time per camera (seconds)",
+          "handoff_window_seconds": "Neighbor handoff window (seconds)",
+          "route_timeout_seconds": "Reset active route after quiet period (seconds)"
+        }
+      },
+      "add_camera": {
+        "title": "Add or update camera",
+        "data": {
+          "camera_name": "Camera name (e.g. Front Door)",
+          "camera_key": "Camera key (optional slug, e.g. front_door)",
+          "person_sensors": "Person sensors",
+          "vehicle_sensors": "Vehicle sensors",
+          "animal_sensors": "Animal sensors",
+          "package_sensors": "Package sensors",
+          "doorbell_sensors": "Doorbell sensors",
+          "motion_sensors": "Raw motion sensors"
+        }
+      },
+      "add_slot": {
+        "title": "Add or update viewing slot",
+        "data": {
+          "slot_name": "Slot name (e.g. Front)",
+          "slot_id": "Slot ID (optional slug, e.g. front)",
+          "slot_cameras": "Cameras in this slot",
+          "fallback_camera": "Default fallback camera",
+          "fallback_select_entity": "Dynamic fallback selector (input_select / select, optional)"
+        }
+      },
+      "edit_json": {
+        "title": "Full JSON configuration",
+        "description": "Edit cameras, slots, and neighbors directly as JSON.",
+        "data": {
+          "config_json": "Configuration (JSON)"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "Invalid JSON syntax.",
+      "invalid_config": "Invalid configuration. Check fields and types.",
+      "unknown_camera": "A slot or neighbor mapping references an unknown camera."
+    },
+    "abort": {
+      "no_cameras": "Add at least one camera before creating a slot."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "aktiv_rute": {
+        "name": "Active route"
+      },
+      "aktive_kameraer": {
+        "name": "Active cameras"
+      }
+    },
+    "number": {
+      "hold_tid": {
+        "name": "Hold time"
+      },
+      "min_visningstid": {
+        "name": "Min. dwell time"
+      }
+    },
+    "switch": {
+      "aktiv": {
+        "name": "Active"
+      },
+      "dagslys_bevaegelse": {
+        "name": "Daylight motion"
+      }
+    }
+  }
+}

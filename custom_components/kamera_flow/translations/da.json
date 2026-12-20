@@ -1,0 +1,115 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kamera-Flow",
+        "description": "Opsæt intelligent kamerastyring for 1–6 visningsslots med roligt bevægelsesflow og anti-ping-pong.",
+        "data": {
+          "name": "Navn",
+          "sun_entity": "Sol-entitet (til dagslys-bevægelse)",
+          "hold_seconds": "Holdtid efter smart-detektion (sekunder)",
+          "motion_hold_seconds": "Holdtid efter rå bevægelse (sekunder)",
+          "min_dwell_seconds": "Minimum visningstid pr. kamera (sekunder)",
+          "config_json": "Avanceret JSON-konfiguration (valgfri: cameras, slots, neighbors)"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "Ugyldig JSON-syntaks.",
+      "invalid_config": "Ugyldig konfiguration. Kontrollér felter og typer.",
+      "unknown_camera": "Et slot eller nabofelt refererer til et ukendt kamera."
+    },
+    "abort": {
+      "single_instance_allowed": "Kamera-Flow er allerede konfigureret."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kamera-Flow – indstillinger",
+        "description": "Vælg hvad du vil konfigurere.",
+        "menu_options": {
+          "general": "Tider og sol-entitet",
+          "add_camera": "Tilføj eller opdatér kamera",
+          "add_slot": "Tilføj eller opdatér visningsslot",
+          "edit_json": "Redigér fuld JSON (kameraer, slots, naboer)"
+        }
+      },
+      "general": {
+        "title": "Tider og sol-entitet",
+        "data": {
+          "sun_entity": "Sol-entitet",
+          "hold_seconds": "Holdtid efter smart-detektion (sekunder)",
+          "motion_hold_seconds": "Holdtid efter rå bevægelse (sekunder)",
+          "min_dwell_seconds": "Minimum visningstid pr. kamera (sekunder)",
+          "handoff_window_seconds": "Nabo-handoff vindue (sekunder)",
+          "route_timeout_seconds": "Nulstil aktiv rute efter stilhed (sekunder)"
+        }
+      },
+      "add_camera": {
+        "title": "Tilføj eller opdatér kamera",
+        "data": {
+          "camera_name": "Kameranavn (fx Fordør)",
+          "camera_key": "Kamera-nøgle (valgfri slug, fx front_door)",
+          "person_sensors": "Person-sensorer",
+          "vehicle_sensors": "Køretøj-sensorer",
+          "animal_sensors": "Dyr-sensorer",
+          "package_sensors": "Pakke-sensorer",
+          "doorbell_sensors": "Ringeklokke-sensorer",
+          "motion_sensors": "Rå bevægelse-sensorer"
+        }
+      },
+      "add_slot": {
+        "title": "Tilføj eller opdatér visningsslot",
+        "data": {
+          "slot_name": "Slot-navn (fx Forside)",
+          "slot_id": "Slot-ID (valgfri slug, fx front)",
+          "slot_cameras": "Kameraer i dette slot",
+          "fallback_camera": "Standard fallback-kamera",
+          "fallback_select_entity": "Dynamisk fallback-vælger (input_select / select, valgfri)"
+        }
+      },
+      "edit_json": {
+        "title": "Fuld JSON-konfiguration",
+        "description": "Redigér cameras, slots og neighbors direkte som JSON.",
+        "data": {
+          "config_json": "Konfiguration (JSON)"
+        }
+      }
+    },
+    "error": {
+      "invalid_json": "Ugyldig JSON-syntaks.",
+      "invalid_config": "Ugyldig konfiguration. Kontrollér felter og typer.",
+      "unknown_camera": "Et slot eller nabofelt refererer til et ukendt kamera."
+    },
+    "abort": {
+      "no_cameras": "Tilføj mindst ét kamera, før du opretter et slot."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "aktiv_rute": {
+        "name": "Aktiv rute"
+      },
+      "aktive_kameraer": {
+        "name": "Aktive kameraer"
+      }
+    },
+    "number": {
+      "hold_tid": {
+        "name": "Hold-tid"
+      },
+      "min_visningstid": {
+        "name": "Min. visningstid"
+      }
+    },
+    "switch": {
+      "aktiv": {
+        "name": "Aktiv"
+      },
+      "dagslys_bevaegelse": {
+        "name": "Dagslys-bevægelse"
+      }
+    }
+  }
+}
