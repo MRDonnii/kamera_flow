@@ -404,3 +404,100 @@ def test_needs_tick_false_when_quiet_and_config_validation() -> None:
     bad["slots"]["front"]["cameras"].append("missing_cam")
     with pytest.raises(ConfigValidationError):
         parse_config(bad)
+
+
+def test_parked_vehicle_ignored_when_filter_enabled() -> None:
+    """14. Parked vehicle (vehicle=on, motion=off) is ignored and increments filtered_vehicle_count."""
+    engine = _make_engine()
+    assert engine.parked_vehicle_filter is True
+
+    snap = engine.evaluate(
+        0.0,
+        {
+            "binary_sensor.driveway_vehicle": "on",
+            "binary_sensor.driveway_motion": "off",
+        },
+    )
+    assert snap.slots["front"].selected_camera == "front_door"
+    assert snap.slots["front"].state_phase == "fallback"
+    assert snap.active_camera_count == 0
+    assert snap.filtered_vehicle_count == 1
+    assert engine.filtered_vehicle_count == 1
+
+    # Other detections (person) still activate normally even while parked vehicle is filtered
+    snap = engine.evaluate(
+        1.0,
+        {
+            "binary_sensor.driveway_vehicle": "on",
+            "binary_sensor.driveway_motion": "off",
+            "binary_sensor.driveway_person": "on",
+        },
+    )
+    assert snap.slots["front"].selected_camera == "driveway"
+    assert snap.slots["front"].active_detection == "person"
+
+
+def test_moving_vehicle_activates_even_at_night() -> None:
+    """15. Moving vehicle (vehicle=on + motion=on) activates camera even when allow_motion=False."""
+    engine = _make_engine()
+    engine.sun_above_horizon = False
+    assert engine.allow_motion is False
+
+    snap = engine.evaluate(
+        0.0,
+        {
+            "binary_sensor.driveway_vehicle": "on",
+            "binary_sensor.driveway_motion": "on",
+        },
+    )
+    assert snap.slots["front"].selected_camera == "driveway"
+    assert snap.slots["front"].state_phase == "active"
+    assert snap.slots["front"].active_detection == "vehicle"
+    assert snap.slots["front"].priority == 65
+    assert snap.filtered_vehicle_count == 0
+
+
+def test_vehicle_motion_grace_window_allows_short_delay() -> None:
+    """16. Motion=on 2s ago followed by motion=off + vehicle=on passes within 4s grace window."""
+    engine = _make_engine()
+    engine.sun_above_horizon = False  # Works at night too
+
+    # Motion seen at t=0.0
+    engine.evaluate(
+        0.0,
+        {
+            "binary_sensor.driveway_motion": "on",
+            "binary_sensor.driveway_vehicle": "off",
+        },
+    )
+
+    # Motion turns off, vehicle turns on at t=2.0 (within 4.0s grace window)
+    snap = engine.evaluate(
+        2.0,
+        {
+            "binary_sensor.driveway_motion": "off",
+            "binary_sensor.driveway_vehicle": "on",
+        },
+    )
+    assert snap.slots["front"].selected_camera == "driveway"
+    assert snap.slots["front"].state_phase == "active"
+    assert snap.slots["front"].active_detection == "vehicle"
+    assert snap.filtered_vehicle_count == 0
+
+
+def test_parked_vehicle_activates_when_filter_disabled() -> None:
+    """17. When parked_vehicle_filter=False, vehicle=on activates even without motion."""
+    engine = _make_engine()
+    engine.parked_vehicle_filter = False
+
+    snap = engine.evaluate(
+        0.0,
+        {
+            "binary_sensor.driveway_vehicle": "on",
+            "binary_sensor.driveway_motion": "off",
+        },
+    )
+    assert snap.slots["front"].selected_camera == "driveway"
+    assert snap.slots["front"].state_phase == "active"
+    assert snap.slots["front"].active_detection == "vehicle"
+    assert snap.filtered_vehicle_count == 0

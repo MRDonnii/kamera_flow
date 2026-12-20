@@ -120,6 +120,11 @@ class KameraFlowCoordinator:
         self.engine.daylight_motion = bool(enabled)
         self._evaluate_and_dispatch()
 
+    async def async_set_parked_vehicle_filter(self, enabled: bool) -> None:
+        """Enable or disable filtering of parked vehicles without motion."""
+        self.engine.parked_vehicle_filter = bool(enabled)
+        self._evaluate_and_dispatch()
+
     async def async_set_hold_seconds(self, seconds: float) -> None:
         """Update smart detection cooldown hold duration."""
         self.engine.hold_seconds = seconds

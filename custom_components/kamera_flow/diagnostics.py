@@ -30,10 +30,13 @@ async def async_get_config_entry_diagnostics(
             "min_dwell_seconds": coordinator.engine.min_dwell_seconds,
             "handoff_window_seconds": coordinator.config.handoff_window_seconds,
             "route_timeout_seconds": coordinator.config.route_timeout_seconds,
+            "vehicle_motion_grace_seconds": coordinator.config.vehicle_motion_grace_seconds,
         },
         "runtime": {
             "enabled": coordinator.engine.enabled,
             "daylight_motion": coordinator.engine.daylight_motion,
+            "parked_vehicle_filter": coordinator.engine.parked_vehicle_filter,
+            "filtered_vehicle_count": coordinator.engine.filtered_vehicle_count,
             "sun_above_horizon": coordinator.engine.sun_above_horizon,
             "allow_motion": coordinator.engine.allow_motion,
             "active_route": snapshot.active_route_text if snapshot else None,

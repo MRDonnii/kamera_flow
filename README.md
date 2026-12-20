@@ -16,6 +16,8 @@ Designed as a drop-in `selector_entity` source for dashboard camera cards such a
   - `45`: `animal`, `pet`
   - `30`: `speaking`, `audio`, `object`
   - `15`: `motion` (only active when `allow_motion` is true, e.g. daylight; can never steal focus from a higher priority)
+- **Parked Vehicle Filter (`parked_vehicle_filter`, default `True`)**:
+  - When enabled on cameras with a configured `motion` sensor, `vehicle` / `car` detections are ignored unless `motion` is currently `on` or was `on` within `vehicle_motion_grace_seconds` (default `4.0 s`) — including at night (`allow_motion = False`). Other detections (e.g. `person`, `animal`, `doorbell`) are unaffected.
 - **Per-Camera State Machine (`idle` → `active` → `cooldown` → `idle`)**:
   - Blinking sensors (`on` → `off` → `on`) resume seamlessly without switching away.
   - Smart detections hold for `hold_seconds` (default `15s`); raw `motion` holds for `motion_hold_seconds` (default `6s`).
@@ -37,6 +39,7 @@ Designed as a drop-in `selector_entity` source for dashboard camera cards such a
 - `number.kamera_flow_min_visningstid` — Live minimum dwell time (`0–30 s`)
 - `switch.kamera_flow_aktiv` — Global auto-switching toggle (forces primary fallback when off)
 - `switch.kamera_flow_dagslys_bevaegelse` — Allow raw `motion` during daylight (always blocked below horizon)
+- `switch.kamera_flow_parkeret_bil_filter` — Filter out parked `vehicle`/`car` detections without recent camera `motion`
 
 ## Services
 

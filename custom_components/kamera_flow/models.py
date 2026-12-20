@@ -12,15 +12,19 @@ from .const import (
     CONF_MIN_DWELL_SECONDS,
     CONF_MOTION_HOLD_SECONDS,
     CONF_NEIGHBORS,
+    CONF_PARKED_VEHICLE_FILTER,
     CONF_ROUTE_TIMEOUT_SECONDS,
     CONF_SLOTS,
     CONF_SUN_ENTITY,
+    CONF_VEHICLE_MOTION_GRACE_SECONDS,
     DEFAULT_HANDOFF_WINDOW_SECONDS,
     DEFAULT_HOLD_SECONDS,
     DEFAULT_MIN_DWELL_SECONDS,
     DEFAULT_MOTION_HOLD_SECONDS,
+    DEFAULT_PARKED_VEHICLE_FILTER,
     DEFAULT_ROUTE_TIMEOUT_SECONDS,
     DEFAULT_SUN_ENTITY,
+    DEFAULT_VEHICLE_MOTION_GRACE_SECONDS,
 )
 
 
@@ -76,6 +80,8 @@ class KameraFlowConfig:
     min_dwell_seconds: float = float(DEFAULT_MIN_DWELL_SECONDS)
     handoff_window_seconds: float = float(DEFAULT_HANDOFF_WINDOW_SECONDS)
     route_timeout_seconds: float = float(DEFAULT_ROUTE_TIMEOUT_SECONDS)
+    parked_vehicle_filter: bool = DEFAULT_PARKED_VEHICLE_FILTER
+    vehicle_motion_grace_seconds: float = DEFAULT_VEHICLE_MOTION_GRACE_SECONDS
 
 
 def _normalize_sensor_map(raw_sensors: Any, cam_key: str) -> dict[str, list[str]]:
@@ -248,6 +254,15 @@ def parse_config(raw: dict[str, Any]) -> KameraFlowConfig:
     route_timeout_seconds = float(
         raw.get(CONF_ROUTE_TIMEOUT_SECONDS, DEFAULT_ROUTE_TIMEOUT_SECONDS)
     )
+    parked_vehicle_filter = bool(
+        raw.get(CONF_PARKED_VEHICLE_FILTER, DEFAULT_PARKED_VEHICLE_FILTER)
+    )
+    vehicle_motion_grace_seconds = max(
+        0.0,
+        float(
+            raw.get(CONF_VEHICLE_MOTION_GRACE_SECONDS, DEFAULT_VEHICLE_MOTION_GRACE_SECONDS)
+        ),
+    )
 
     return KameraFlowConfig(
         cameras=cameras,
@@ -259,4 +274,6 @@ def parse_config(raw: dict[str, Any]) -> KameraFlowConfig:
         min_dwell_seconds=min_dwell_seconds,
         handoff_window_seconds=handoff_window_seconds,
         route_timeout_seconds=route_timeout_seconds,
+        parked_vehicle_filter=parked_vehicle_filter,
+        vehicle_motion_grace_seconds=vehicle_motion_grace_seconds,
     )

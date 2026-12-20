@@ -45,6 +45,7 @@ async def test_config_flow_and_entities(hass: HomeAssistant) -> None:
     assert hass.states.get("sensor.kamera_flow_aktive_kameraer").state == "0"
     assert hass.states.get("switch.kamera_flow_aktiv").state == "on"
     assert hass.states.get("switch.kamera_flow_dagslys_bevaegelse").state == "on"
+    assert hass.states.get("switch.kamera_flow_parkeret_bil_filter").state == "on"
     assert float(hass.states.get("number.kamera_flow_hold_tid").state) == 15.0
     assert float(hass.states.get("number.kamera_flow_min_visningstid").state) == 8.0
 
@@ -110,4 +111,20 @@ async def test_live_state_changes_services_and_switches(hass: HomeAssistant) -> 
     assert hass.states.get("sensor.kamera_flow_front").state == "front_door"
     assert (
         hass.states.get("sensor.kamera_flow_front").attributes["reason"] == "disabled"
+    )
+
+    # Turn parked vehicle filter switch off and back on, and check diagnostic attribute
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": "switch.kamera_flow_parkeret_bil_filter"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("switch.kamera_flow_parkeret_bil_filter").state == "off"
+    assert (
+        hass.states.get("sensor.kamera_flow_aktive_kameraer").attributes[
+            "filtered_vehicle_count"
+        ]
+        == 0
     )

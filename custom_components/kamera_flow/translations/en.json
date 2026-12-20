@@ -109,6 +109,9 @@
       },
       "dagslys_bevaegelse": {
         "name": "Daylight motion"
+      },
+      "parkeret_bil_filter": {
+        "name": "Parked vehicle filter"
       }
     }
   }

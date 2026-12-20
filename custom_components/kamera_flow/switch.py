@@ -26,6 +26,7 @@ async def async_setup_entry(
         [
             KameraFlowActiveSwitch(coordinator),
             KameraFlowDaylightMotionSwitch(coordinator),
+            KameraFlowParkedVehicleFilterSwitch(coordinator),
         ]
     )
 
@@ -86,3 +87,37 @@ class KameraFlowDaylightMotionSwitch(KameraFlowEntity, RestoreEntity, SwitchEnti
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_daylight_motion(False)
+
+
+class KameraFlowParkedVehicleFilterSwitch(KameraFlowEntity, RestoreEntity, SwitchEntity):
+    """Switch enabling or disabling the parked-vehicle motion filter."""
+
+    _attr_icon = "mdi:car-off"
+
+    def __init__(self, coordinator: KameraFlowCoordinator) -> None:
+        super().__init__(coordinator, "parkeret_bil_filter", "switch")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last_state = await self.async_get_last_state()
+        if last_state is not None:
+            await self.coordinator.async_set_parked_vehicle_filter(
+                last_state.state != STATE_OFF
+            )
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.engine.parked_vehicle_filter
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "filtered_vehicle_count": self.coordinator.engine.filtered_vehicle_count,
+            "vehicle_motion_grace_seconds": self.coordinator.config.vehicle_motion_grace_seconds,
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_parked_vehicle_filter(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_parked_vehicle_filter(False)

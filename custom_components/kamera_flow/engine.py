@@ -13,6 +13,7 @@ from .const import (
     IDLE_ROUTE_LABEL,
     MAJOR_PRIORITY_DELTA,
     SMART_PRIORITY_THRESHOLD,
+    VEHICLE_DETECTION_TYPES,
 )
 from .models import KameraFlowConfig, SlotConfig
 
@@ -46,6 +47,7 @@ class CameraRuntimeState:
     active_detections: list[str] = field(default_factory=list)
     last_active_at: float | None = None
     last_smart_at: float | None = None
+    last_motion_at: float | None = None
     activated_at: float | None = None
     cooldown_until: float | None = None
 
@@ -100,6 +102,7 @@ class EngineSnapshot:
     last_handoff: str | None
     needs_tick: bool
     route_timeout_remaining_s: float | None
+    filtered_vehicle_count: int = 0
 
 
 class KameraFlowEngine:
@@ -110,6 +113,7 @@ class KameraFlowEngine:
         self.enabled: bool = True
         self.daylight_motion: bool = True
         self.sun_above_horizon: bool = True
+        self.parked_vehicle_filter: bool = config.parked_vehicle_filter
 
         self._cameras: dict[str, CameraRuntimeState] = {
             key: CameraRuntimeState(key=key, name=cam.name)
@@ -126,11 +130,18 @@ class KameraFlowEngine:
         self._last_route_activity_at: float | None = None
         self._last_handoff: str | None = None
         self._last_snapshot: EngineSnapshot | None = None
+        self._filtered_vehicle_count: int = 0
+        self._filtered_vehicle_cameras: set[str] = set()
 
     @property
     def allow_motion(self) -> bool:
         """Return True if raw motion detections are currently allowed."""
         return self.daylight_motion and self.sun_above_horizon
+
+    @property
+    def filtered_vehicle_count(self) -> int:
+        """Return number of vehicle detections ignored by the parked-vehicle filter."""
+        return self._filtered_vehicle_count
 
     @property
     def hold_seconds(self) -> float:
@@ -248,6 +259,7 @@ class KameraFlowEngine:
                     active_detections=list(cam.active_detections),
                     last_active_at=cam.last_active_at,
                     last_smart_at=cam.last_smart_at,
+                    last_motion_at=cam.last_motion_at,
                     activated_at=cam.activated_at,
                     cooldown_until=cam.cooldown_until,
                 )
@@ -260,6 +272,7 @@ class KameraFlowEngine:
             last_handoff=self._last_handoff,
             needs_tick=self.needs_tick(),
             route_timeout_remaining_s=route_timeout_remaining,
+            filtered_vehicle_count=self._filtered_vehicle_count,
         )
         self._last_snapshot = snapshot
         return snapshot
@@ -270,12 +283,42 @@ class KameraFlowEngine:
             cam = self._cameras[cam_key]
             active_dets: list[tuple[int, str]] = []
 
+            # Always track raw motion timestamps (even at night) to verify moving vehicles
+            motion_entity_ids = cam_cfg.sensors.get("motion", [])
+            has_motion_sensor = bool(motion_entity_ids)
+            motion_active_now = any(
+                is_sensor_active(sensor_states.get(eid)) for eid in motion_entity_ids
+            )
+            if motion_active_now:
+                cam.last_motion_at = now
+
+            vehicle_has_motion = (
+                not self.parked_vehicle_filter
+                or not has_motion_sensor
+                or motion_active_now
+                or (
+                    cam.last_motion_at is not None
+                    and (now - cam.last_motion_at) <= self.config.vehicle_motion_grace_seconds
+                )
+            )
+            filtered_vehicle_on_cam = False
+
             for det_type, entity_ids in cam_cfg.sensors.items():
                 prio = get_detection_priority(det_type)
                 if prio < SMART_PRIORITY_THRESHOLD and not allow_motion:
                     continue
                 if any(is_sensor_active(sensor_states.get(eid)) for eid in entity_ids):
+                    if det_type in VEHICLE_DETECTION_TYPES and not vehicle_has_motion:
+                        filtered_vehicle_on_cam = True
+                        continue
                     active_dets.append((prio, det_type))
+
+            if filtered_vehicle_on_cam:
+                if cam_key not in self._filtered_vehicle_cameras:
+                    self._filtered_vehicle_cameras.add(cam_key)
+                    self._filtered_vehicle_count += 1
+            else:
+                self._filtered_vehicle_cameras.discard(cam_key)
 
             if active_dets:
                 active_dets.sort(key=lambda item: (-item[0], item[1]))

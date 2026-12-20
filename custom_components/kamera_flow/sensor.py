@@ -128,7 +128,12 @@ class KameraFlowActiveCamerasSensor(KameraFlowEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         snapshot = self.coordinator.snapshot
         if snapshot is None:
-            return {"active": [], "cooldown": [], "details": {}}
+            return {
+                "active": [],
+                "cooldown": [],
+                "details": {},
+                "filtered_vehicle_count": 0,
+            }
         active: list[str] = []
         cooldown: list[str] = []
         details: dict[str, dict[str, Any]] = {}
@@ -150,4 +155,5 @@ class KameraFlowActiveCamerasSensor(KameraFlowEntity, SensorEntity):
             "active": active,
             "cooldown": cooldown,
             "details": details,
+            "filtered_vehicle_count": snapshot.filtered_vehicle_count,
         }

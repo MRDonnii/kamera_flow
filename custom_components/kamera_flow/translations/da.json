@@ -109,6 +109,9 @@
       },
       "dagslys_bevaegelse": {
         "name": "Dagslys-bevægelse"
+      },
+      "parkeret_bil_filter": {
+        "name": "Parkerede biler-filter"
       }
     }
   }
